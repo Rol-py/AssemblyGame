@@ -9,11 +9,18 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from apps.content.models import Achievement, Challenge, Exercise, Instruction, Question
+from apps.content.models import (
+    Achievement,
+    Challenge,
+    DetectiveCase,
+    Exercise,
+    Instruction,
+    Question,
+)
 
 
 class Command(BaseCommand):
-    help = "Seed instructions, exercises, challenges, and achievements from content_data JSON files."
+    help = "Seed instructions, exercises, detective cases, challenges, and achievements."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -29,7 +36,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if options["clear"]:
-            for model in (Achievement, Challenge, Exercise, Instruction, Question):
+            for model in (Achievement, Challenge, DetectiveCase, Exercise, Instruction, Question):
                 model.objects.all().delete()
             self.stdout.write(self.style.WARNING("Existing content cleared."))
 
@@ -65,6 +72,16 @@ class Command(BaseCommand):
                     defaults=item,
                 )
             counts["questions"] = len(questions)
+
+        detective_path = data_dir / "detective_cases.json"
+        if detective_path.exists():
+            detective_cases = self.load("detective_cases.json")
+            for item in detective_cases:
+                DetectiveCase.objects.update_or_create(
+                    slug=item["slug"],
+                    defaults=item,
+                )
+            counts["detective_cases"] = len(detective_cases)
 
         challenges = self.load("challenges.json")
         for item in challenges:

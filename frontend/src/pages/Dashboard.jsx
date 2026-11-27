@@ -3,15 +3,16 @@ import {
   Activity,
   ArrowRight,
   Award,
+  Blocks,
   CalendarDays,
   ChevronRight,
   Clock3,
   Cpu,
   Flame,
-  Target,
+  Search,
   Zap,
 } from 'lucide-react'
-import { MODE_CARDS } from '@/config/navigation'
+import { MODE_CARDS, PRIMARY_MODE_CARDS } from '@/config/navigation'
 import { useApp } from '@/state/AppContext'
 import {
   Badge,
@@ -43,17 +44,20 @@ export default function Dashboard() {
   const achievements = dashboard.achievements || []
   const recent = dashboard.recent_activity || []
   const daily = dashboard.daily_challenges || []
+  const modeStats = dashboard.mode_stats || []
+  const modeProgress = (mode) =>
+    modeStats.find((item) => item.mode === mode) || { completed: 0, total: 0 }
 
   return (
     <div>
       <PageHeader
         eyebrow="Primary console"
         title={`${greeting()}, ${profile?.display_name || 'Commander'}.`}
-        description="Your 8085 workstation is online. Select a training system below or continue from your recommended next exercise."
+        description="Your 8085 workstation is online. Build real programs or investigate processor behaviour in the two primary games below."
         actions={
-          <Link to="/execution-lab">
+          <Link to="/gamemode">
             <Button variant="primary">
-              <Cpu size={15} /> Open Execution Lab
+              <Blocks size={15} /> Enter GameMode
             </Button>
           </Link>
         }
@@ -113,15 +117,42 @@ export default function Dashboard() {
 
       <div className="grid grid-4" style={{ marginBottom: 8 }}>
         <StatCard icon={Zap} label="Total XP" value={profile?.xp || 0} note="Lifetime experience" />
-        <StatCard icon={Target} label="Exercises" value={stats.exercises_completed || 0} note="Completed drills" />
-        <StatCard icon={Activity} label="Challenges" value={stats.challenges_completed || 0} note="Arena victories" />
+        <StatCard
+          icon={Blocks}
+          label="GameMode"
+          value={modeProgress('gamemode').completed}
+          note={`${modeProgress('gamemode').total} missions available`}
+        />
+        <StatCard
+          icon={Search}
+          label="Detective cases"
+          value={modeProgress('detective').completed}
+          note={`${modeProgress('detective').total} cases available`}
+        />
         <StatCard icon={Flame} label="Streak" value={profile?.streak || 0} note="Consecutive training days" />
       </div>
 
       <SectionHeader
+        icon={Blocks}
+        title="Primary games"
+        hint="Construct programs or investigate the processor"
+      />
+      <div className="grid grid-2 primary-modes">
+        {PRIMARY_MODE_CARDS.map((mode, index) => (
+          <ModeCard
+            key={mode.path}
+            mode={mode}
+            index={index}
+            featured
+            progress={modeProgress(mode.path === '/gamemode' ? 'gamemode' : 'detective')}
+          />
+        ))}
+      </div>
+
+      <SectionHeader
         icon={Cpu}
-        title="Training systems"
-        hint="Five game modes plus the full instruction reference"
+        title="Support systems"
+        hint="Training, execution, competition, and reference tools"
       />
       <div className="grid grid-3">
         {MODE_CARDS.map((mode, index) => (

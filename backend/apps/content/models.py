@@ -38,7 +38,7 @@ class Instruction(models.Model):
 class Exercise(models.Model):
     MODE_CHOICES = [
         ("mnemonic", "Mnemonic Training"),
-        ("builder", "Assembly Builder"),
+        ("gamemode", "GameMode"),
         ("execution", "Execution Lab"),
     ]
     DIFFICULTY_CHOICES = [
@@ -134,7 +134,7 @@ class Question(models.Model):
     ]
     MODE_CHOICES = [
         ("mnemonic", "Mnemonic Training"),
-        ("builder", "Assembly Builder"),
+        ("gamemode", "GameMode"),
         ("execution", "Execution Lab"),
     ]
     DIFFICULTY_CHOICES = [
@@ -163,6 +163,64 @@ class Question(models.Model):
 
     class Meta:
         ordering = ["sort_order", "slug"]
+
+    def __str__(self):
+        return self.title
+
+
+class DetectiveCase(models.Model):
+    """Structured case file for the Instruction Detective game mode."""
+
+    STAGE_CHOICES = [
+        (1, "Instruction Identification"),
+        (2, "Find the Culprit"),
+        (3, "Predict the Processor"),
+        (4, "Execution Detective"),
+        (5, "Master Detective"),
+    ]
+    DIFFICULTY_CHOICES = [
+        ("Beginner", "Beginner"),
+        ("Intermediate", "Intermediate"),
+        ("Advanced", "Advanced"),
+    ]
+
+    slug = models.SlugField(max_length=120, unique=True)
+    stage = models.PositiveIntegerField(choices=STAGE_CHOICES)
+    mode = models.CharField(max_length=20, default="detective")
+    title = models.CharField(max_length=160)
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default="Beginner")
+    prompt = models.TextField()
+    source = models.TextField(blank=True)
+    initial_state = models.JSONField(default=dict, blank=True)
+    options = models.JSONField(default=list, blank=True)
+    # Answers, corrections and explanations are intentionally never serialized
+    # until a submission has been checked.
+    answer = models.JSONField(default=dict, blank=True)
+    check_type = models.CharField(
+        max_length=20,
+        choices=[
+            ("options", "Answer options"),
+            ("culprit", "Find the culprit"),
+            ("prediction", "Predict processor state"),
+            ("checkpoints", "Step-by-step investigation"),
+        ],
+        default="options",
+    )
+    targets = models.JSONField(default=list, blank=True)
+    checkpoints = models.JSONField(default=list, blank=True)
+    culprit_line = models.PositiveIntegerField(null=True, blank=True)
+    error_category = models.CharField(max_length=60, blank=True)
+    correction = models.TextField(blank=True)
+    expected_state = models.JSONField(default=dict, blank=True)
+    explanation = models.TextField(blank=True)
+    hints = models.JSONField(default=list, blank=True)
+    constraints = models.JSONField(default=dict, blank=True)
+    time_limit_seconds = models.PositiveIntegerField(null=True, blank=True)
+    xp_reward = models.PositiveIntegerField(default=15)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["stage", "sort_order", "slug"]
 
     def __str__(self):
         return self.title

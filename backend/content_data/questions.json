@@ -191,7 +191,7 @@
   },
   {
     "slug": "q-write-program-four-instructions",
-    "mode": "builder",
+    "mode": "gamemode",
     "question_type": "write_program",
     "title": "Write a four-instruction program",
     "difficulty": "Advanced",
@@ -210,7 +210,7 @@
   },
   {
     "slug": "q-write-program-two-instructions",
-    "mode": "builder",
+    "mode": "gamemode",
     "question_type": "write_program",
     "title": "Shortest register transfer",
     "difficulty": "Advanced",

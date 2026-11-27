@@ -22,12 +22,12 @@
     "sort_order": 2
   },
   {
-    "code": "builder_architect",
-    "name": "Builder Architect",
-    "description": "Complete 3 assembly builder exercises.",
+    "code": "gamemode_architect",
+    "name": "GameMode Architect",
+    "description": "Complete 3 GameMode assembly programs.",
     "icon": "Blocks",
     "tier": "silver",
-    "criteria": {"type": "mode_completions", "mode": "builder", "count": 3},
+    "criteria": {"type": "mode_completions", "mode": "gamemode", "count": 3},
     "xp_reward": 55,
     "is_secret": false,
     "sort_order": 3
@@ -75,5 +75,27 @@
     "xp_reward": 60,
     "is_secret": false,
     "sort_order": 7
+  },
+  {
+    "code": "detective_specialist",
+    "name": "Detective Specialist",
+    "description": "Complete 5 Instruction Detective cases.",
+    "icon": "Swords",
+    "tier": "silver",
+    "criteria": {"type": "mode_completions", "mode": "detective", "count": 5},
+    "xp_reward": 70,
+    "is_secret": false,
+    "sort_order": 8
+  },
+  {
+    "code": "detective_streak",
+    "name": "Case Cracker",
+    "description": "Solve 3 Instruction Detective cases in a row.",
+    "icon": "Trophy",
+    "tier": "gold",
+    "criteria": {"type": "mode_streak", "mode": "detective", "count": 3},
+    "xp_reward": 90,
+    "is_secret": false,
+    "sort_order": 9
   }
 ]

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Achievement, Challenge, Exercise, Instruction
+from .models import Achievement, Challenge, DetectiveCase, Exercise, Instruction, Question
 
 
 @admin.register(Instruction)
@@ -29,6 +29,20 @@ class ChallengeAdmin(admin.ModelAdmin):
     )
     list_filter = ("mode", "difficulty", "is_daily")
     search_fields = ("title", "slug", "description")
+
+
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = ("title", "mode", "question_type", "difficulty", "xp_reward", "sort_order")
+    list_filter = ("mode", "question_type", "difficulty")
+    search_fields = ("title", "slug", "prompt")
+
+
+@admin.register(DetectiveCase)
+class DetectiveCaseAdmin(admin.ModelAdmin):
+    list_display = ("title", "stage", "check_type", "difficulty", "xp_reward", "sort_order")
+    list_filter = ("stage", "check_type", "difficulty")
+    search_fields = ("title", "slug", "prompt")
 
 
 @admin.register(Achievement)

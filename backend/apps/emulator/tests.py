@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from rest_framework.test import APITestCase
 
-from apps.content.models import Challenge, Question
+from apps.content.models import Challenge, DetectiveCase, Question
 
 from .assembler import assemble
 from .machine import Machine
@@ -304,7 +304,7 @@ class EmulatorApiTests(APITestCase):
 
     def test_validate_api_accepts_exercise_content(self):
         response = self.client.post("/api/emulator/validate/", {
-            "slug": "builder-add-two-registers",
+            "slug": "gamemode-add-two-registers",
             "source": "MVI A,3CH\nHLT\n",
             "content_type": "exercise",
         }, format="json")
@@ -384,3 +384,87 @@ class EmulatorApiTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["required_pairs"], ["H", "D"])
         self.assertTrue(Question.objects.filter(slug="q-write-program-two-instructions").exists())
+
+    def test_detective_cases_hide_sensitive_fields(self):
+        response = self.client.get("/api/content/detective/cases/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data)
+        for hidden in ("answer", "explanation", "correction", "culprit_line", "expected_state"):
+            self.assertNotIn(hidden, response.data[0])
+
+    def test_all_five_detective_stages_check_correctly(self):
+        for stage in range(1, 6):
+            with self.subTest(stage=stage):
+                cases = list(DetectiveCase.objects.filter(stage=stage).order_by("sort_order"))
+                self.assertTrue(cases)
+                for case in cases:
+                    response = self.client.post(
+                        f"/api/content/detective/cases/{case.slug}/check/",
+                        {"answer": case.answer},
+                        format="json",
+                    )
+                    self.assertEqual(response.status_code, 200)
+                    self.assertTrue(response.data["correct"], (case.slug, response.data["failures"]))
+                    self.assertIn("explanation", response.data)
+                    self.assertIsNotNone(response.data["state"])
+                    if not response.data["assemblerErrors"]:
+                        self.assertTrue(response.data["trace"])
+
+    def test_detective_wrong_prediction_uses_emulator_result(self):
+        case = DetectiveCase.objects.get(slug="det-predict-add")
+        wrong = self.client.post(
+            f"/api/content/detective/cases/{case.slug}/check/",
+            {"answer": {"A": "09", "CY": "0"}},
+            format="json",
+        )
+        self.assertFalse(wrong.data["correct"])
+        self.assertTrue(any("08H" in item for item in wrong.data["failures"]))
+        self.assertEqual(wrong.data["actual"]["A"], "08")
+
+    def test_detective_culprit_requires_correct_line(self):
+        case = DetectiveCase.objects.get(slug="det-culprit-wrong-register")
+        wrong = self.client.post(
+            f"/api/content/detective/cases/{case.slug}/check/",
+            {"answer": {"line": 2}},
+            format="json",
+        )
+        self.assertFalse(wrong.data["correct"])
+        right = self.client.post(
+            f"/api/content/detective/cases/{case.slug}/check/",
+            {"answer": {"line": 3}},
+            format="json",
+        )
+        self.assertTrue(right.data["correct"])
+        self.assertEqual(right.data["correctAnswer"]["correction"], "ADD B")
+
+    def test_detective_progress_awards_bonus_once(self):
+        case = DetectiveCase.objects.get(slug="det-identify-mvi")
+        key = str(uuid.uuid4())
+        payload = {
+            "content_type": "detective",
+            "content_id": case.id,
+            "status": "completed",
+            "score": 96,
+            "bonus_xp": 4,
+            "metadata": {"mode": "detective", "title": case.title, "correct": True},
+        }
+        first = self.client.post(
+            "/api/progress/attempts/", payload, format="json", HTTP_X_PROFILE_KEY=key
+        )
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(first.data["xp_awarded"], case.xp_reward + 4)
+        replay = self.client.post(
+            "/api/progress/attempts/", payload, format="json", HTTP_X_PROFILE_KEY=key
+        )
+        self.assertEqual(replay.data["xp_awarded"], 0)
+
+    def test_instruction_schemas_and_single_instruction_validation(self):
+        schemas = self.client.get("/api/emulator/instruction-schemas/")
+        self.assertEqual(schemas.status_code, 200)
+        self.assertEqual(schemas.data["schemas"]["MVI"]["operands"][0]["choices"],
+                         ["A", "B", "C", "D", "E", "H", "L", "M"])
+        valid = self.client.post("/api/emulator/instruction/", {"source": "MVI A,35H"}, format="json")
+        self.assertTrue(valid.data["ok"])
+        self.assertEqual(valid.data["size"], 2)
+        invalid = self.client.post("/api/emulator/instruction/", {"source": "MOV M,M"}, format="json")
+        self.assertFalse(invalid.data["ok"])

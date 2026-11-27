@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from django.db.models import Count, Q
 
-from apps.content.models import Achievement, Challenge, Exercise, Question
+from apps.content.models import Achievement, Challenge, DetectiveCase, Exercise, Question
 from .models import AchievementUnlock, PlayerProfile, ProgressRecord
 
 
@@ -62,6 +62,9 @@ def content_title(content_type, content_id):
     if content_type == "question":
         item = Question.objects.filter(pk=content_id).first()
         return item.title if item else f"Question #{content_id}"
+    if content_type == "detective":
+        item = DetectiveCase.objects.filter(pk=content_id).first()
+        return item.title if item else f"Case #{content_id}"
     if content_type in {"challenge", "boss"}:
         item = Challenge.objects.filter(pk=content_id).first()
         return item.title if item else f"Challenge #{content_id}"
@@ -80,6 +83,20 @@ def serialize_activity(record):
         "mode": record.metadata.get("mode", ""),
         "completed_at": record.created_at.isoformat(),
     }
+
+
+def _best_mode_correct_streak(records, mode):
+    """Longest run of successful attempts in one mode for this guest."""
+
+    streak = 0
+    best = 0
+    for record in records.filter(metadata__mode=mode).order_by("created_at", "id"):
+        if record.status == "completed" and record.metadata.get("correct", True):
+            streak += 1
+            best = max(best, streak)
+        else:
+            streak = 0
+    return best
 
 
 def evaluate_achievements(profile):
@@ -108,6 +125,8 @@ def evaluate_achievements(profile):
             earned = total_completions >= required
         elif criteria_type == "mode_completions":
             earned = mode_counts.get(criteria.get("mode"), 0) >= required
+        elif criteria_type == "mode_streak":
+            earned = _best_mode_correct_streak(records, criteria.get("mode")) >= required
         elif criteria_type == "streak":
             earned = profile.streak >= required
         elif criteria_type == "xp":
@@ -150,8 +169,9 @@ def get_dashboard(profile):
     mode_totals = {
         "mnemonic": Question.objects.filter(mode="mnemonic").count()
         + Exercise.objects.filter(mode="mnemonic").count(),
-        "builder": Question.objects.filter(mode="builder").count()
-        + Exercise.objects.filter(mode="builder").count(),
+        "gamemode": Question.objects.filter(mode="gamemode").count()
+        + Exercise.objects.filter(mode="gamemode").count(),
+        "detective": DetectiveCase.objects.count(),
         "execution": Question.objects.filter(mode="execution").count()
         + Exercise.objects.filter(mode="execution").count(),
         "challenge": Challenge.objects.filter(mode="challenge").count(),
@@ -165,7 +185,7 @@ def get_dashboard(profile):
 
     recommended = Exercise.objects.filter(mode="mnemonic").order_by("sort_order")[:3]
     if completed.filter(metadata__mode="mnemonic").count() > 2:
-        recommended = Exercise.objects.filter(mode="builder").order_by("sort_order")[:3]
+        recommended = Exercise.objects.filter(mode="gamemode").order_by("sort_order")[:3]
 
     return {
         "profile": serialize_profile(profile),
@@ -173,8 +193,9 @@ def get_dashboard(profile):
             "completed_activities": completed.count(),
             "attempted_activities": records.count(),
             "exercises_completed": completed.filter(
-                metadata__mode__in=["mnemonic", "builder", "execution"]
+                metadata__mode__in=["mnemonic", "gamemode", "execution"]
             ).count(),
+            "detective_completed": completed.filter(metadata__mode="detective").count(),
             "challenges_completed": completed.filter(
                 metadata__mode__in=["challenge", "boss"]
             ).count(),

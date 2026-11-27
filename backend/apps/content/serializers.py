@@ -1,6 +1,13 @@
 from rest_framework import serializers
 
-from .models import Achievement, Challenge, Exercise, Instruction, Question
+from .models import (
+    Achievement,
+    Challenge,
+    DetectiveCase,
+    Exercise,
+    Instruction,
+    Question,
+)
 
 
 class InstructionSerializer(serializers.ModelSerializer):
@@ -99,6 +106,34 @@ class QuestionSerializer(serializers.ModelSerializer):
             "expected_state",
             "constraints",
             "instruction_code",
+            "xp_reward",
+            "sort_order",
+        ]
+
+
+class DetectiveCaseSerializer(serializers.ModelSerializer):
+    """Public case payload: answers, expected state, explanation and culprit line stay hidden."""
+
+    class Meta:
+        model = DetectiveCase
+        fields = [
+            "id",
+            "slug",
+            "stage",
+            "mode",
+            "title",
+            "difficulty",
+            "prompt",
+            "source",
+            "initial_state",
+            "options",
+            "check_type",
+            "targets",
+            "checkpoints",
+            "error_category",
+            "hints",
+            "constraints",
+            "time_limit_seconds",
             "xp_reward",
             "sort_order",
         ]

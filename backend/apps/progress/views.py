@@ -7,7 +7,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.content.models import Challenge, Exercise, Question
+from apps.content.models import Challenge, DetectiveCase, Exercise, Question
 from .models import ProgressRecord
 from .serializers import AttemptSerializer, PlayerProfileSerializer
 from .services import (
@@ -89,6 +89,8 @@ class RecordAttemptView(APIView):
             content = Exercise.objects.filter(pk=content_id).first()
         elif content_type == "question":
             content = Question.objects.filter(pk=content_id).first()
+        elif content_type == "detective":
+            content = DetectiveCase.objects.filter(pk=content_id).first()
         else:
             content = Challenge.objects.filter(pk=content_id).first()
         if not content:
@@ -120,7 +122,11 @@ class RecordAttemptView(APIView):
                 metadata=metadata,
             )
 
-            xp_awarded = int(content.xp_reward) if first_completion else 0
+            xp_awarded = (
+                int(content.xp_reward) + int(data.get("bonus_xp", 0))
+                if first_completion
+                else 0
+            )
             profile.xp += xp_awarded
             update_streak(profile)
             newly_unlocked = evaluate_achievements(profile)

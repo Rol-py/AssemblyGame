@@ -15,7 +15,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react'
-import { Badge, EmptyState } from '@/components/ui'
+import { Badge, EmptyState, ProgressBar } from '@/components/ui'
 import { formatHex } from '@/lib/progression'
 
 const ACHIEVEMENT_ICONS = {
@@ -42,23 +42,36 @@ function registerNumber(value) {
   return /^[0-9a-f]+$/i.test(text) ? parseInt(text, 16) : Number(text) || 0
 }
 
-export function ModeCard({ mode, index = 0 }) {
+export function ModeCard({ mode, index = 0, featured = false, progress = null }) {
+  const percent = progress?.total ? Math.min(100, (progress.completed / progress.total) * 100) : 0
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.04, duration: 0.3 }}
     >
-      <Link to={mode.path} className="mode-card">
+      <Link to={mode.path} className={`mode-card ${featured ? 'is-featured' : ''}`}>
         <div className="mode-icon">
-          <mode.icon size={20} />
+          <mode.icon size={featured ? 24 : 20} />
         </div>
         <div>
           <div className="mode-card-title">{mode.title}</div>
           <div className="mode-card-desc">{mode.description}</div>
         </div>
+        {featured && mode.difficulty && (
+          <div className="mode-card-subtitle">{mode.difficulty}</div>
+        )}
+        {progress && (
+          <div className="mode-card-progress">
+            <div className="progress-meta">
+              <span>Progress</span>
+              <span>{progress.completed}/{progress.total}</span>
+            </div>
+            <ProgressBar value={percent} animated={false} />
+          </div>
+        )}
         <div className="mode-card-foot">
-          <Badge>{mode.tag}</Badge>
+          <Badge tone={featured ? 'crimson' : ''}>{mode.tag}</Badge>
           <ArrowUpRight className="mode-card-arrow" size={17} />
         </div>
       </Link>

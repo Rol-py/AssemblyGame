@@ -5,6 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { NAV_ITEMS } from '@/config/navigation'
 import { useApp } from '@/state/AppContext'
 import { NoticeBanner, OfflineBanner } from '@/components/ui'
+import AudioControls from '@/components/layout/AudioControls'
 
 function Brand() {
   return (
@@ -81,6 +82,7 @@ export default function AppShell({ children }) {
             </div>
           </div>
           <div className="topbar-actions">
+            <AudioControls compact />
             <span className="xp-chip">{profile ? `${profile.xp} XP` : '-- XP'}</span>
             <span className="level-chip">
               <span>LV</span>
@@ -115,7 +117,7 @@ export default function AppShell({ children }) {
             className={({ isActive }) => `mobile-nav-item ${isActive ? 'active' : ''}`}
           >
             <item.icon size={17} />
-            {item.label.split(' ')[0]}
+            {item.short || item.label.split(' ')[0]}
           </NavLink>
         ))}
       </nav>

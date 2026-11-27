@@ -1,25 +1,52 @@
 import {
+  Blocks,
   BookOpen,
   Bot,
-  Boxes,
+  CalendarDays,
   Cpu,
   Dumbbell,
-  Gauge,
   LayoutDashboard,
   ListTree,
+  Search,
   Swords,
   Trophy,
 } from 'lucide-react'
 
 export const NAV_ITEMS = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { path: '/mnemonics', label: 'Mnemonic Training', icon: Dumbbell },
-  { path: '/builder', label: 'Assembly Builder', icon: Boxes },
-  { path: '/challenges', label: 'Challenge Arena', icon: Swords },
-  { path: '/execution-lab', label: 'Execution Lab', icon: Cpu },
-  { path: '/bosses', label: 'Boss Challenges', icon: Trophy },
-  { path: '/library', label: 'Instruction Library', icon: BookOpen },
-  { path: '/progress', label: 'Progress', icon: Gauge },
+  { path: '/mnemonics', label: 'Mnemonic Training', short: 'Mnemonics', icon: Dumbbell },
+  { path: '/gamemode', label: 'GameMode', short: 'GameMode', icon: Blocks },
+  { path: '/detective', label: 'Instruction Detective', short: 'Detective', icon: Search },
+  { path: '/challenges', label: 'Challenge Arena', short: 'Challenges', icon: Swords },
+  { path: '/bosses', label: 'Boss Challenges', short: 'Bosses', icon: Trophy },
+  { path: '/library', label: 'Instruction Library', short: 'Library', icon: BookOpen },
+  {
+    path: '/progress',
+    label: 'Progress & Practice Calendar',
+    short: 'Progress',
+    icon: CalendarDays,
+  },
+]
+
+export const PRIMARY_MODE_CARDS = [
+  {
+    path: '/gamemode',
+    title: 'GameMode',
+    description:
+      'Construct Intel 8085 assembly programs using mnemonic tiles, configure operands, assemble your solutions and execute them.',
+    icon: Blocks,
+    tag: 'CONSTRUCT',
+    difficulty: 'Beginner → Advanced',
+  },
+  {
+    path: '/detective',
+    title: 'Instruction Detective',
+    description:
+      'Investigate assembly instructions, uncover programming errors, predict processor states and master Intel 8085 execution.',
+    icon: Search,
+    tag: 'INVESTIGATE',
+    difficulty: '5 investigation stages',
+  },
 ]
 
 export const MODE_CARDS = [
@@ -29,13 +56,6 @@ export const MODE_CARDS = [
     description: 'Drill opcodes, flags, addressing modes, and instruction behavior.',
     icon: Dumbbell,
     tag: 'LEARN',
-  },
-  {
-    path: '/builder',
-    title: 'Assembly Builder',
-    description: 'Compose programs from instruction blocks and verify final state.',
-    icon: Boxes,
-    tag: 'CONSTRUCT',
   },
   {
     path: '/challenges',

@@ -1,7 +1,5 @@
 """Read-only content endpoints and authoritative question checking."""
 
-import json
-
 from django.db.models import Q
 from rest_framework import generics, status
 from rest_framework.decorators import api_view
@@ -10,40 +8,23 @@ from rest_framework.response import Response
 from apps.emulator.machine import Machine, parse_content_number
 from apps.emulator.validation import check_constraints, compare_state
 
-from .models import Achievement, Challenge, Exercise, Instruction, Question
+from .models import (
+    Achievement,
+    Challenge,
+    DetectiveCase,
+    Exercise,
+    Instruction,
+    Question,
+)
 from .serializers import (
     AchievementSerializer,
     ChallengeSerializer,
+    DetectiveCaseSerializer,
     ExerciseSerializer,
     InstructionSerializer,
     QuestionSerializer,
 )
-
-
-def _normalize_answer(value):
-    if isinstance(value, dict):
-        return json.dumps(
-            {str(key).upper(): _normalize_answer(item) for key, item in sorted(value.items())},
-            sort_keys=True,
-        )
-    if isinstance(value, list):
-        return [_normalize_answer(item) for item in value]
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, (int, float)):
-        return str(value).strip()
-    if value is None:
-        return None
-    text = str(value).strip().upper().replace(" ", "")
-    if text.startswith("0X"):
-        text = text[2:]
-    if text.endswith("H") and all(character in "0123456789ABCDEF" for character in text[:-1]):
-        text = text[:-1]
-    return text
-
-
-def _answers_match(submitted, expected) -> bool:
-    return _normalize_answer(submitted) == _normalize_answer(expected)
+from .services import answers_match, check_detective_case as evaluate_detective_case
 
 
 class InstructionList(generics.ListAPIView):
@@ -137,6 +118,45 @@ class QuestionDetail(generics.RetrieveAPIView):
     lookup_field = "slug"
 
 
+class DetectiveCaseList(generics.ListAPIView):
+    """Public case files: answers, corrections and explanations stay server-side."""
+
+    serializer_class = DetectiveCaseSerializer
+    queryset = DetectiveCase.objects.all()
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        stage = self.request.query_params.get("stage", "").strip()
+        difficulty = self.request.query_params.get("difficulty", "").strip()
+        if stage:
+            queryset = queryset.filter(stage=stage)
+        if difficulty:
+            queryset = queryset.filter(difficulty=difficulty)
+        return queryset
+
+
+@api_view(["GET"])
+def detective_stages(request):
+    return Response({
+        "ok": True,
+        "stages": [
+            {"stage": value, "label": label}
+            for value, label in DetectiveCase.STAGE_CHOICES
+        ],
+    })
+
+
+@api_view(["POST"])
+def check_detective_case(request, slug):
+    """Check an Instruction Detective submission through the shared emulator."""
+
+    try:
+        case = DetectiveCase.objects.get(slug=slug)
+    except DetectiveCase.DoesNotExist:
+        return Response({"detail": "Case not found."}, status=status.HTTP_404_NOT_FOUND)
+    return Response(evaluate_detective_case(case, request.data))
+
+
 @api_view(["POST"])
 def check_question(request, slug):
     """Check a submitted answer using the emulator where execution matters."""
@@ -173,7 +193,7 @@ def check_question(request, slug):
             expected_answer = question.answer
             if isinstance(expected_answer, dict) and "value" in expected_answer:
                 expected_answer = expected_answer["value"]
-            if submitted in (None, "") or not _answers_match(submitted, expected_answer):
+            if submitted in (None, "") or not answers_match(submitted, expected_answer):
                 failures.append("Your prediction does not match the executed result.")
                 correct = False
         state_payload = machine.serialize(include_trace=False)
@@ -182,7 +202,7 @@ def check_question(request, slug):
         expected = question.answer
         if isinstance(expected, dict) and "value" in expected:
             expected = expected["value"]
-        correct = _answers_match(submitted, expected)
+        correct = answers_match(submitted, expected)
         if not correct:
             failures.append("The submitted answer does not match the expected result.")
 

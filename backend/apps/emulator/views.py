@@ -10,12 +10,13 @@ from .assembler import assemble
 from .machine import Machine, MachineError, parse_content_number, to_hex
 from .serializers import (
     AssembleRequest,
+    InstructionRequest,
     MachineRequest,
     MemoryRequest,
     StepRequest,
     ValidateRequest,
 )
-from .specs import SUPPORTED_MNEMONICS
+from .specs import SUPPORTED_MNEMONICS, instruction_schemas
 from .validation import check_constraints, compare_state
 
 
@@ -48,6 +49,43 @@ def assemble_view(request):
         "endAddress": to_hex(program.end_address, 4),
         "size": program.size,
         "supportedMnemonics": list(SUPPORTED_MNEMONICS),
+    })
+
+
+@api_view(["GET"])
+def instruction_schema_view(request):
+    """Operand-control metadata derived from the authoritative opcode specs."""
+
+    return Response({
+        "ok": True,
+        "schemas": instruction_schemas(),
+        "supportedMnemonics": list(SUPPORTED_MNEMONICS),
+    })
+
+
+@api_view(["POST"])
+def instruction_view(request):
+    """Validate one assembled instruction for the GameMode tile configurator."""
+
+    serializer = InstructionRequest(data=request.data)
+    if not serializer.is_valid():
+        return invalid(serializer)
+    try:
+        program = assemble(serializer.validated_data["source"].strip())
+    except Exception as exc:
+        return Response({"ok": False, "errors": [str(exc)]},
+                        status=status.HTTP_400_BAD_REQUEST)
+
+    errors = list(program.errors)
+    if len(program.instructions) != 1:
+        errors.append("Configure exactly one instruction.")
+    entry = program.instructions[0] if program.instructions else None
+    return Response({
+        "ok": not errors and program.ok,
+        "errors": errors,
+        "instruction": entry,
+        "bytes": [f"{value:02X}" for value in program.memory_image.values()],
+        "size": entry["size"] if entry else 0,
     })
 
 
@@ -216,4 +254,5 @@ def validate_view(request):
         "stateCheck": comparison,
         "contentId": content.pk if content else None,
         "xpReward": getattr(content, "xp_reward", 0) if content else 0,
+        "explanation": getattr(content, "explanation", "") if ok else "",
     })

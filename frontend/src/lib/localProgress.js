@@ -89,8 +89,31 @@ function serializeProfile(profile) {
 }
 
 function findContent(contentType, contentId) {
-  const pool = contentType === 'challenge' ? CONTENT.challenges : CONTENT.exercises
+  const pools = {
+    challenge: CONTENT.challenges,
+    detective: CONTENT.detectiveCases,
+    question: CONTENT.questions,
+  }
+  const pool = pools[contentType] || CONTENT.exercises
   return pool.find((item) => String(item.id) === String(contentId)) || null
+}
+
+function bestModeStreak(state, mode) {
+  let streak = 0
+  let best = 0
+  const records = state.records
+    .filter((record) => record.mode === mode)
+    .slice()
+    .reverse()
+  records.forEach((record) => {
+    if (record.status === 'completed' && record.metadata?.correct !== false) {
+      streak += 1
+      best = Math.max(best, streak)
+    } else {
+      streak = 0
+    }
+  })
+  return best
 }
 
 function evaluateAchievements(state) {
@@ -108,6 +131,8 @@ function evaluateAchievements(state) {
       earned = completed.length >= required
     } else if (criteria.type === 'mode_completions') {
       earned = completed.filter((item) => item.mode === criteria.mode).length >= required
+    } else if (criteria.type === 'mode_streak') {
+      earned = bestModeStreak(state, criteria.mode) >= required
     } else if (criteria.type === 'streak') {
       earned = (state.profile.streak || 0) >= required
     } else if (criteria.type === 'xp') {
@@ -143,8 +168,10 @@ export function buildLocalDashboard() {
   const completed = state.records.filter((record) => record.status === 'completed')
   const daily = CONTENT.challenges.filter((item) => item.is_daily)
   const modeTotals = {
-    mnemonic: CONTENT.exercises.filter((item) => item.mode === 'mnemonic').length,
-    builder: CONTENT.exercises.filter((item) => item.mode === 'builder').length,
+    mnemonic: CONTENT.questions.filter((item) => item.mode === 'mnemonic').length
+      + CONTENT.exercises.filter((item) => item.mode === 'mnemonic').length,
+    gamemode: CONTENT.exercises.filter((item) => item.mode === 'gamemode').length,
+    detective: CONTENT.detectiveCases.length,
     execution: CONTENT.exercises.filter((item) => item.mode === 'execution').length,
     challenge: CONTENT.challenges.filter((item) => item.mode === 'challenge').length,
     boss: CONTENT.challenges.filter((item) => item.mode === 'boss').length,
@@ -156,8 +183,9 @@ export function buildLocalDashboard() {
       completed_activities: completed.length,
       attempted_activities: state.records.length,
       exercises_completed: completed.filter((item) =>
-        ['mnemonic', 'builder', 'execution'].includes(item.mode),
+        ['mnemonic', 'gamemode', 'execution'].includes(item.mode),
       ).length,
+      detective_completed: completed.filter((item) => item.mode === 'detective').length,
       challenges_completed: completed.filter((item) =>
         ['challenge', 'boss'].includes(item.mode),
       ).length,
@@ -214,10 +242,12 @@ export function applyLocalAttempt(payload) {
     score: payload.score || 0,
     time_taken_seconds: payload.timeTakenSeconds ?? null,
     mode: content.mode,
+    metadata: payload.metadata || {},
     completed_at: new Date().toISOString(),
   })
 
-  const xpAwarded = firstCompletion ? content.xp_reward || 0 : 0
+  const bonusXp = payload.bonusXp ?? payload.bonus_xp ?? 0
+  const xpAwarded = firstCompletion ? (content.xp_reward || 0) + Number(bonusXp || 0) : 0
   state.profile.xp += xpAwarded
   state.profile.streak = updateStreak(state.profile)
   state.profile.longest_streak = Math.max(

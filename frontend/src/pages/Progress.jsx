@@ -22,7 +22,8 @@ import { AchievementCard } from '@/components/game'
 
 const MODE_LABELS = {
   mnemonic: 'Mnemonic Training',
-  builder: 'Assembly Builder',
+  gamemode: 'GameMode',
+  detective: 'Instruction Detective',
   execution: 'Execution Lab',
   challenge: 'Challenge Arena',
   boss: 'Boss Challenges',

@@ -121,6 +121,98 @@ def compare_state(state, expected: dict | None = None) -> dict:
     return {"ok": not failures, "failures": failures}
 
 
+def compare_prediction(state, submitted, targets=None) -> dict:
+    """Validate a detective prediction against real machine state.
+
+    Keys follow the seeded state convention: ``A``, ``FLAGS.CY``,
+    ``memory:2500``, ``PC`` and ``SP``. Hex, ``0x`` and decimal submissions are
+    accepted so learners can answer in the notation they are practising.
+    """
+
+    failures: list[str] = []
+    actual: dict = {}
+    if not isinstance(submitted, dict):
+        return {
+            "ok": False,
+            "failures": ["Prediction must be an object of processor values."],
+            "actual": {},
+        }
+
+    keys = list(submitted.keys())
+    if not keys and targets:
+        keys = list(targets)
+    if not keys:
+        return {
+            "ok": False,
+            "failures": ["No prediction values were submitted."],
+            "actual": {},
+        }
+
+    for raw_key in keys:
+        name = str(raw_key).upper()
+        wanted = parse_content_number(submitted.get(raw_key))
+        if wanted is None:
+            failures.append(f"Invalid prediction for {raw_key}.")
+            continue
+
+        if name.startswith("FLAGS.") or name.startswith("FLAG:"):
+            flag_name = name.split(".", 1)[-1].split(":", 1)[-1]
+            if flag_name not in FLAG_KEYS:
+                failures.append(f"Unknown flag target '{raw_key}'.")
+                continue
+            value = _state_flag(state, flag_name)
+            actual[raw_key] = value
+            if value != (1 if wanted else 0):
+                failures.append(f"{flag_name} expected {1 if wanted else 0}, predicted {wanted}.")
+            continue
+
+        if name in FLAG_KEYS:
+            value = _state_flag(state, name)
+            actual[raw_key] = value
+            if value != (1 if wanted else 0):
+                failures.append(f"{name} expected {1 if wanted else 0}, predicted {wanted}.")
+            continue
+
+        if name in REGISTER_KEYS:
+            value = _state_value(state, name)
+            mask = 0xFFFF if name in {"SP", "PC"} else 0xFF
+            if value is None:
+                failures.append(f"Cannot read {name} from the emulator.")
+                continue
+            actual[raw_key] = to_hex(value, 4 if mask == 0xFFFF else 2)
+            if value != (wanted & mask):
+                failures.append(
+                    f"{name} is {to_hex(value, 4 if mask == 0xFFFF else 2)}H, "
+                    f"not {to_hex(wanted, 4 if mask == 0xFFFF else 2)}H."
+                )
+            continue
+
+        match = MEMORY_KEY.match(str(raw_key))
+        if match:
+            address = int(match.group(1), 16) & 0xFFFF
+            value = _state_memory(state, address)
+            if value is None:
+                failures.append(f"Cannot read memory:{address:04X} from the emulator.")
+                continue
+            actual[raw_key] = to_hex(value)
+            if value != (wanted & 0xFF):
+                failures.append(
+                    f"Memory {address:04X}H is {to_hex(value)}H, not {to_hex(wanted)}H."
+                )
+            continue
+
+        if name == "HALTED":
+            value = bool(state.halted) if hasattr(state, "halted") else bool(state.get("halted"))
+            actual[raw_key] = value
+            if value != bool(wanted):
+                failures.append(f"HALTED is {value}, not {bool(wanted)}.")
+            continue
+
+        failures.append(f"Unsupported prediction target '{raw_key}'.")
+
+    return {"ok": not failures, "failures": failures, "actual": actual}
+
+
 def check_constraints(source: str, constraints: dict | None = None) -> dict:
     """Check instruction limits and advanced challenge restrictions."""
 

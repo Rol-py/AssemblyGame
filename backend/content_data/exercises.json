@@ -270,8 +270,8 @@
     "initial_state": {}
   },
   {
-    "slug": "builder-add-two-registers",
-    "mode": "builder",
+    "slug": "gamemode-add-two-registers",
+    "mode": "gamemode",
     "title": "Add Two Registers",
     "difficulty": "Beginner",
     "prompt": "Load A with 1AH and B with 2BH, then add B to A. Finish with HLT.",
@@ -295,8 +295,8 @@
     "initial_state": {}
   },
   {
-    "slug": "builder-mask-low-nibble",
-    "mode": "builder",
+    "slug": "gamemode-mask-low-nibble",
+    "mode": "gamemode",
     "title": "Mask the Low Nibble",
     "difficulty": "Beginner",
     "prompt": "Load A with AFH and mask it so only the lower four bits remain. Finish with HLT.",
@@ -319,8 +319,8 @@
     "initial_state": {}
   },
   {
-    "slug": "builder-loop-counter",
-    "mode": "builder",
+    "slug": "gamemode-loop-counter",
+    "mode": "gamemode",
     "title": "Build a Five-Iteration Loop",
     "difficulty": "Intermediate",
     "prompt": "Use register B as a counter starting at 05H. Decrement it until zero, then halt. B should end at 00H.",
@@ -346,8 +346,8 @@
     "initial_state": {}
   },
   {
-    "slug": "builder-store-to-memory",
-    "mode": "builder",
+    "slug": "gamemode-store-to-memory",
+    "mode": "gamemode",
     "title": "Store to Memory via HL",
     "difficulty": "Intermediate",
     "prompt": "Point HL at 2100H, load A with 7FH, and store A into that memory address. Finish with HLT.",
@@ -371,8 +371,8 @@
     "initial_state": {}
   },
   {
-    "slug": "builder-two-byte-add",
-    "mode": "builder",
+    "slug": "gamemode-two-byte-add",
+    "mode": "gamemode",
     "title": "Two-Byte Addition with Carry",
     "difficulty": "Advanced",
     "prompt": "Add low bytes 9CH and 85H. Start with A = 9CH, B = 85H, and C = 00H. If the addition produces a carry, set C to 01H. Expected result: A = 21H, C = 01H, CY = 1.",

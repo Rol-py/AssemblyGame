@@ -8,6 +8,10 @@ class AssembleRequest(serializers.Serializer):
     origin = serializers.IntegerField(min_value=0, max_value=0xFFFF, required=False, default=0)
 
 
+class InstructionRequest(serializers.Serializer):
+    source = serializers.CharField(allow_blank=False, required=True)
+
+
 class MachineRequest(serializers.Serializer):
     source = serializers.CharField(allow_blank=True, required=False, default="")
     initial_state = serializers.JSONField(required=False, default=dict)

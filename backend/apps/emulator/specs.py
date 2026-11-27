@@ -537,6 +537,71 @@ def operand_error(mnemonic: str, operands: tuple[str, ...]) -> str:
     return f"Invalid operand combination for {mnemonic}: {', '.join(operands)}."
 
 
+def instruction_schemas() -> dict:
+    """Describe UI controls for every supported mnemonic.
+
+    The descriptors are derived from :data:`VARIANTS_BY_MNEMONIC`, so the
+    GameMode tile builder cannot drift away from the assembler's own operand
+    rules. This is presentation metadata only; assembly remains authoritative.
+    """
+
+    labels = {
+        "r": "Register",
+        "rp": "Register pair",
+        "rp_stack": "Stack operand",
+        "rp_bd": "Memory pair",
+        "d8": "8-bit value",
+        "d16": "16-bit value",
+        "addr": "Address",
+        "port": "Port",
+        "n": "Restart",
+    }
+    result: dict = {}
+    for mnemonic, variants in VARIANTS_BY_MNEMONIC.items():
+        representative = variants[0]
+        fields = []
+        for index, kind in enumerate(representative.source_types):
+            if kind in {"r", "rp", "rp_stack", "rp_bd"}:
+                choices = []
+                for variant in variants:
+                    if index >= len(variant.fixed_operands):
+                        continue
+                    fixed = variant.fixed_operands[index]
+                    if fixed is not None:
+                        choices.append(str(fixed).upper())
+                fields.append({
+                    "kind": "select",
+                    "type": kind,
+                    "label": labels[kind],
+                    "choices": sorted(set(choices)),
+                })
+            elif kind == "n":
+                fields.append({
+                    "kind": "select",
+                    "type": kind,
+                    "label": labels[kind],
+                    "choices": [str(number) for number in range(8)],
+                })
+            else:
+                bits = 8 if kind in {"d8", "port"} else 16
+                fields.append({
+                    "kind": "number",
+                    "type": kind,
+                    "label": labels[kind],
+                    "bits": bits,
+                    "min": 0,
+                    "max": (1 << bits) - 1,
+                })
+        result[mnemonic] = {
+            "mnemonic": mnemonic,
+            "operands": fields,
+            "size": representative.size,
+            "cycles": representative.cycles,
+            "note": representative.note,
+        }
+    return result
+
+
 def condition_met(condition: str | None, flags: dict) -> bool:
     """Evaluate an 8085 condition code against the current flags."""
 
