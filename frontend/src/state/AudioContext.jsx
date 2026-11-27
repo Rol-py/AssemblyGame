@@ -137,7 +137,11 @@ export function AudioProvider({ children }) {
     if (context.state === 'suspended') await context.resume()
     const gains = gainsRef.current
     if (!gains) return
-    if (name === 'correct' || name === 'success') {
+    if (name === 'launch') {
+      tone(261.63, 0.12, 'square', gains.sfx, 0, 0.09)
+      tone(392, 0.14, 'square', gains.sfx, 0.08, 0.08)
+      tone(523.25, 0.22, 'triangle', gains.sfx, 0.16, 0.11)
+    } else if (name === 'correct' || name === 'success') {
       tone(523.25, 0.16, 'triangle', gains.sfx, 0, 0.18)
       tone(659.25, 0.18, 'triangle', gains.sfx, 0.09, 0.16)
       tone(783.99, 0.28, 'triangle', gains.sfx, 0.18, 0.15)

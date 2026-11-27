@@ -1,0 +1,481 @@
+[
+  {
+    "slug": "mnemonic-store-accumulator",
+    "mode": "mnemonic",
+    "title": "Store the Accumulator at HL",
+    "difficulty": "Beginner",
+    "prompt": "Which single instruction writes the current value of A into the memory address held in the HL register pair?",
+    "question_type": "multiple_choice",
+    "options": [
+      "MOV M, A",
+      "MOV A, M",
+      "MVI M, A",
+      "LHLD A"
+    ],
+    "answer": "MOV M, A",
+    "explanation": "MOV M, A uses M as the destination operand. M means the memory byte at address HL, so the accumulator is written there.",
+    "hints": [
+      "M always refers to the memory location addressed by HL.",
+      "The destination is the first operand in MOV."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "MOV",
+    "xp_reward": 12,
+    "sort_order": 1,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-immediate-load",
+    "mode": "mnemonic",
+    "title": "Load an Immediate Byte",
+    "difficulty": "Beginner",
+    "prompt": "Which instruction loads the 8-bit value 3CH directly into register B?",
+    "question_type": "multiple_choice",
+    "options": [
+      "MVI B, 3CH",
+      "MOV B, 3CH",
+      "LXI B, 3CH",
+      "LDA B"
+    ],
+    "answer": "MVI B, 3CH",
+    "explanation": "MVI (Move Immediate) takes an 8-bit constant as its second operand. LXI requires a 16-bit value and a register pair.",
+    "hints": [
+      "Immediate instructions embed data in the instruction itself.",
+      "8-bit register, 8-bit data: think MVI."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "MVI",
+    "xp_reward": 12,
+    "sort_order": 2,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-lxi-register-pair",
+    "mode": "mnemonic",
+    "title": "Register Pair Loading",
+    "difficulty": "Beginner",
+    "prompt": "After LXI H, 2050H executes, what are the values of H and L?",
+    "question_type": "multiple_choice",
+    "options": [
+      "H = 20H, L = 50H",
+      "H = 50H, L = 20H",
+      "H = 00H, L = 2050H",
+      "HL = 2050H only"
+    ],
+    "answer": "H = 20H, L = 50H",
+    "explanation": "A 16-bit immediate is stored high byte first: the high byte goes into H and the low byte into L.",
+    "hints": [
+      "The first register in a pair holds the high byte.",
+      "2050H has high byte 20H and low byte 50H."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "LXI",
+    "xp_reward": 14,
+    "sort_order": 3,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-inr-flags",
+    "mode": "mnemonic",
+    "title": "Increment and the Carry Flag",
+    "difficulty": "Intermediate",
+    "prompt": "Which flag is NOT affected by INR A?",
+    "question_type": "multiple_choice",
+    "options": [
+      "Carry",
+      "Zero",
+      "Sign",
+      "Parity"
+    ],
+    "answer": "Carry",
+    "explanation": "INR updates S, Z, P, and AC but deliberately leaves the carry flag untouched. Use ADD A, 1 when carry detection matters.",
+    "hints": [
+      "INR changes arithmetic result flags but not borrow/carry.",
+      "Think about why loop counters use INR/DCR safely."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "INR",
+    "xp_reward": 16,
+    "sort_order": 4,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-daa-purpose",
+    "mode": "mnemonic",
+    "title": "Decimal Adjustment",
+    "difficulty": "Intermediate",
+    "prompt": "What is the purpose of DAA after an 8085 addition?",
+    "question_type": "multiple_choice",
+    "options": [
+      "Converts a binary result into packed BCD",
+      "Divides the accumulator by two",
+      "Complements the accumulator",
+      "Clears the carry flag"
+    ],
+    "answer": "Converts a binary result into packed BCD",
+    "explanation": "DAA adjusts the accumulator after adding two packed BCD numbers so the result is also valid packed BCD.",
+    "hints": [
+      "BCD stores two decimal digits per byte.",
+      "It is placed immediately after ADD or ADC in BCD routines."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "DAA",
+    "xp_reward": 18,
+    "sort_order": 5,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-xra-clear",
+    "mode": "mnemonic",
+    "title": "The XOR Clear Trick",
+    "difficulty": "Beginner",
+    "prompt": "Which instruction clears the accumulator to 00H while also setting the zero flag?",
+    "question_type": "multiple_choice",
+    "options": [
+      "XRA A",
+      "ORA A",
+      "CMA",
+      "DCR A"
+    ],
+    "answer": "XRA A",
+    "explanation": "XORing a value with itself always produces zero. XRA A is the classic 8085 idiom for clearing A and setting Z.",
+    "hints": [
+      "A XOR A = 0.",
+      "MVI A, 00H clears A too, but does not use the arithmetic flags the same way."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "XRA",
+    "xp_reward": 12,
+    "sort_order": 6,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-stack-order",
+    "mode": "mnemonic",
+    "title": "Stack Direction",
+    "difficulty": "Intermediate",
+    "prompt": "What happens to the stack pointer when PUSH H executes?",
+    "question_type": "multiple_choice",
+    "options": [
+      "SP decreases by 2",
+      "SP increases by 2",
+      "SP is unchanged",
+      "SP is copied into HL"
+    ],
+    "answer": "SP decreases by 2",
+    "explanation": "The 8085 stack grows downward in memory. PUSH decrements SP by two before writing the register pair.",
+    "hints": [
+      "The 8085 stack grows toward lower addresses.",
+      "POP reverses the operation and increases SP."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "PUSH",
+    "xp_reward": 16,
+    "sort_order": 7,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-call-return",
+    "mode": "mnemonic",
+    "title": "Subroutine Return Address",
+    "difficulty": "Intermediate",
+    "prompt": "Where does CALL store the address of the next instruction?",
+    "question_type": "multiple_choice",
+    "options": [
+      "On the stack",
+      "In HL",
+      "In the accumulator",
+      "In the flags register"
+    ],
+    "answer": "On the stack",
+    "explanation": "CALL pushes the return address onto the stack. RET pops it back into the program counter.",
+    "hints": [
+      "A subroutine must remember where to come back to.",
+      "Nested calls require a LIFO structure."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "CALL",
+    "xp_reward": 16,
+    "sort_order": 8,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-byte-count",
+    "mode": "mnemonic",
+    "title": "Instruction Length",
+    "difficulty": "Beginner",
+    "prompt": "How many bytes does MVI A, 32H occupy in program memory?",
+    "question_type": "multiple_choice",
+    "options": [
+      "1 byte",
+      "2 bytes",
+      "3 bytes",
+      "4 bytes"
+    ],
+    "answer": "2 bytes",
+    "explanation": "MVI r, d8 has a one-byte opcode followed by one byte of immediate data, so it is two bytes long.",
+    "hints": [
+      "Count the opcode plus the embedded data.",
+      "Compare with LXI, which needs a 16-bit immediate and uses three bytes."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "MVI",
+    "xp_reward": 12,
+    "sort_order": 9,
+    "initial_state": {}
+  },
+  {
+    "slug": "mnemonic-rotate",
+    "mode": "mnemonic",
+    "title": "Rotate Through Carry",
+    "difficulty": "Advanced",
+    "prompt": "Which instruction rotates the accumulator together with the carry flag as a 9-bit ring?",
+    "question_type": "multiple_choice",
+    "options": [
+      "RAL",
+      "RLC",
+      "RRC",
+      "RST"
+    ],
+    "answer": "RAL",
+    "explanation": "RAL (Rotate Accumulator Left through carry) shifts old bit 7 into CY and old CY into bit 0.",
+    "hints": [
+      "RLC rotates only inside the accumulator.",
+      "The 'through carry' variants are RAL and RAR."
+    ],
+    "starter_code": "",
+    "expected_state": {},
+    "instruction_limit": null,
+    "instruction_code": "RAL",
+    "xp_reward": 20,
+    "sort_order": 10,
+    "initial_state": {}
+  },
+  {
+    "slug": "gamemode-add-two-registers",
+    "mode": "gamemode",
+    "title": "Add Two Registers",
+    "difficulty": "Beginner",
+    "prompt": "Load A with 1AH and B with 2BH, then add B to A. Finish with HLT.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "Two MVI instructions load the values, ADD B produces 45H in A, and HLT stops execution.",
+    "hints": [
+      "Use MVI A, 1AH and MVI B, 2BH.",
+      "1AH + 2BH = 45H."
+    ],
+    "starter_code": "; Build the program here\n",
+    "expected_state": {
+      "A": "45",
+      "B": "2B"
+    },
+    "instruction_limit": 4,
+    "instruction_code": "ADD",
+    "xp_reward": 24,
+    "sort_order": 11,
+    "initial_state": {}
+  },
+  {
+    "slug": "gamemode-mask-low-nibble",
+    "mode": "gamemode",
+    "title": "Mask the Low Nibble",
+    "difficulty": "Beginner",
+    "prompt": "Load A with AFH and mask it so only the lower four bits remain. Finish with HLT.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "ANI 0FH clears the high nibble, leaving 0FH in the accumulator.",
+    "hints": [
+      "Use a bitwise AND mask.",
+      "0FH keeps bits 0–3."
+    ],
+    "starter_code": "; Build the program here\n",
+    "expected_state": {
+      "A": "0F"
+    },
+    "instruction_limit": 3,
+    "instruction_code": "ANI",
+    "xp_reward": 22,
+    "sort_order": 12,
+    "initial_state": {}
+  },
+  {
+    "slug": "gamemode-loop-counter",
+    "mode": "gamemode",
+    "title": "Build a Five-Iteration Loop",
+    "difficulty": "Intermediate",
+    "prompt": "Use register B as a counter starting at 05H. Decrement it until zero, then halt. B should end at 00H.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "DCR B updates Z, and JNZ loops back while B is not zero.",
+    "hints": [
+      "Labels are written as LOOP: on their own line.",
+      "DCR does not disturb carry, which is useful for counters."
+    ],
+    "starter_code": "; Build the program here\n",
+    "expected_state": {
+      "B": "00",
+      "FLAGS": {
+        "Z": 1
+      }
+    },
+    "instruction_limit": 4,
+    "instruction_code": "JNZ",
+    "xp_reward": 30,
+    "sort_order": 13,
+    "initial_state": {}
+  },
+  {
+    "slug": "gamemode-store-to-memory",
+    "mode": "gamemode",
+    "title": "Store to Memory via HL",
+    "difficulty": "Intermediate",
+    "prompt": "Point HL at 2100H, load A with 7FH, and store A into that memory address. Finish with HLT.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "LXI H, 2100H sets the address, MVI A, 7FH loads the value, and MOV M, A writes it.",
+    "hints": [
+      "M means Memory[HL].",
+      "Use MOV M, A as the store instruction."
+    ],
+    "starter_code": "; Build the program here\n",
+    "expected_state": {
+      "A": "7F",
+      "memory:2100": "7F"
+    },
+    "instruction_limit": 4,
+    "instruction_code": "MOV",
+    "xp_reward": 28,
+    "sort_order": 14,
+    "initial_state": {}
+  },
+  {
+    "slug": "gamemode-two-byte-add",
+    "mode": "gamemode",
+    "title": "Two-Byte Addition with Carry",
+    "difficulty": "Advanced",
+    "prompt": "Add low bytes 9CH and 85H. Start with A = 9CH, B = 85H, and C = 00H. If the addition produces a carry, set C to 01H. Expected result: A = 21H, C = 01H, CY = 1.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "ADD B produces 21H with CY = 1. A JC branch then sets C to 01H to record the carry-out for a higher byte.",
+    "hints": [
+      "ADD sets carry when the 8-bit result overflows.",
+      "Try ADD B, then MVI C, 01H inside a JC branch."
+    ],
+    "starter_code": "; Build the program here\n",
+    "expected_state": {
+      "A": "21",
+      "C": "01",
+      "FLAGS": {
+        "CY": 1
+      }
+    },
+    "instruction_limit": 6,
+    "instruction_code": "ADC",
+    "xp_reward": 40,
+    "sort_order": 15,
+    "initial_state": {
+      "A": "9C",
+      "B": "85",
+      "C": "00"
+    }
+  },
+  {
+    "slug": "execution-trace-flags",
+    "mode": "execution",
+    "title": "Trace Flag Changes",
+    "difficulty": "Beginner",
+    "prompt": "Run the sample program and observe how SUB and CPI change the flags without needing a quiz.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "SUB changes A and flags; CPI changes only flags. Step through one instruction at a time to compare.",
+    "hints": [
+      "Use Step instead of Run to inspect each state.",
+      "Watch the Z flag after CPI."
+    ],
+    "starter_code": "MVI A, 0AH\nMVI B, 0AH\nSUB B\nMVI B, 05H\nCPI 05H\nHLT\n",
+    "expected_state": {
+      "A": "00",
+      "FLAGS": {
+        "Z": 1
+      }
+    },
+    "instruction_limit": null,
+    "instruction_code": "CPI",
+    "xp_reward": 18,
+    "sort_order": 16,
+    "initial_state": {}
+  },
+  {
+    "slug": "execution-trace-loop",
+    "mode": "execution",
+    "title": "Watch a Counter Loop",
+    "difficulty": "Intermediate",
+    "prompt": "Step through the loop and confirm that register B reaches zero before the program halts.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "DCR B updates the zero flag and JNZ repeats until B becomes 00H.",
+    "hints": [
+      "The trace panel shows the instruction executed at each step.",
+      "The loop body runs three times."
+    ],
+    "starter_code": "MVI B, 03H\nLOOP: DCR B\nJNZ LOOP\nHLT\n",
+    "expected_state": {
+      "B": "00"
+    },
+    "instruction_limit": null,
+    "instruction_code": "JNZ",
+    "xp_reward": 20,
+    "sort_order": 17,
+    "initial_state": {}
+  },
+  {
+    "slug": "execution-memory-write",
+    "mode": "execution",
+    "title": "Inspect a Memory Write",
+    "difficulty": "Intermediate",
+    "prompt": "Run this program and inspect address 3000H in the memory viewer.",
+    "question_type": "assembly_task",
+    "options": [],
+    "answer": "",
+    "explanation": "STAX D writes the accumulator into the address held by DE, which is 3000H in this program.",
+    "hints": [
+      "DE points to 3000H.",
+      "STAX D uses the DE pair as an address."
+    ],
+    "starter_code": "MVI A, C3H\nLXI D, 3000H\nSTAX D\nHLT\n",
+    "expected_state": {
+      "A": "C3",
+      "memory:3000": "C3"
+    },
+    "instruction_limit": null,
+    "instruction_code": "STAX",
+    "xp_reward": 22,
+    "sort_order": 18,
+    "initial_state": {}
+  }
+]
