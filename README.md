@@ -35,7 +35,9 @@ Modes unlock as you clear missions:
 | Survival | 6 clears | Endless generated rounds with three lives; wrong submissions and timeouts cost a life. |
 | Boss Battles | 8 clears | Multi-stage assaults with tighter restrictions; clear each stage in order to defeat the boss. |
 
-Progress, best scores, unlocked modes, achievements, hints, and the active run are saved in `localStorage` under `assembly-arena.save.v2`. The lobby's **CONTINUE** button restores the saved mission and program after a reload. Sound effects can be toggled in the lobby; all audio is synthesized in the browser.
+Progress, best scores, unlocked modes, achievements, hints, and the active run are saved in `localStorage` under `assembly-arena.save.v2`. The lobby's **CONTINUE** button restores the saved mission and program after a reload.
+
+Use the sun/moon control in the lobby, mode list, or mission toolbar to switch between the dark cockpit and a warm light theme. Your choice is remembered in `localStorage` under `assembly-arena.theme.v1`. The music control next to it turns the synthesized background score on or off; the speaker control in the lobby mutes all audio. Music preference is remembered, and playback resumes on your next interaction after a reload because browsers block autoplay until a gesture. All audio is generated in the browser — there are no audio assets or network requests.
 
 ## How missions are validated
 
@@ -62,7 +64,7 @@ AssemblyGame/
     │   ├── data/            # Canonical instructional JSON content copied from the legacy project
     │   ├── engine/          # Browser 8085 assembler, CPU, validation, and engine tests
     │   ├── game/            # Missions, session routing, progression, and playability tests
-    │   ├── state/           # Synthesized audio provider
+    │   ├── state/           # Synthesized audio and theme providers
     │   ├── styles/          # Mobile-first visual system
     │   ├── App.jsx          # Screen flow and reward/persistence wiring
     │   └── main.jsx

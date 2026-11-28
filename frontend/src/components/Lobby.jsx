@@ -1,4 +1,6 @@
 import { ChevronRight, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import MusicToggle from './MusicToggle.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 import { getLevel, levelProgress, totalCompletions } from '../game/progression.js'
 import { useAudio } from '../state/AudioContext.jsx'
 
@@ -27,14 +29,18 @@ export default function Lobby({ progress, onPlay, onContinue }) {
           <span className="logo-mark">A5</span>
           <span className="logo-text">ASSEMBLY <b>ARENA</b></span>
         </div>
-        <button
-          type="button"
-          className="icon-button"
-          onClick={soundToggle}
-          aria-label={audio.muted ? 'Unmute sound' : 'Mute sound'}
-        >
-          {audio.muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
-        </button>
+        <div className="lobby-controls">
+          <MusicToggle />
+          <ThemeToggle />
+          <button
+            type="button"
+            className="icon-button"
+            onClick={soundToggle}
+            aria-label={audio.muted ? 'Unmute sound' : 'Mute sound'}
+          >
+            {audio.muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+          </button>
+        </div>
       </header>
 
       <section className="lobby-hero">

@@ -16,6 +16,7 @@ const DEFAULTS = {
   sfxVolume: 0.5,
   muted: false,
   enabled: false,
+  musicEnabled: false,
 }
 
 function loadSettings() {
@@ -160,6 +161,31 @@ export function AudioProvider({ children }) {
 
   useEffect(() => () => stopMusic(), [stopMusic])
 
+  const toggleMusic = useCallback(async () => {
+    if (settings.musicEnabled) {
+      stopMusic()
+      setSettings((current) => ({ ...current, musicEnabled: false }))
+      return
+    }
+    await unlock()
+    const started = await startMusic()
+    if (started) setSettings((current) => ({ ...current, musicEnabled: true }))
+  }, [settings.musicEnabled, stopMusic, unlock, startMusic])
+
+  useEffect(() => {
+    if (!settings.musicEnabled || musicPlaying || typeof window === 'undefined') return undefined
+    const resume = async () => {
+      await unlock()
+      await startMusic()
+    }
+    window.addEventListener('pointerdown', resume, { once: true })
+    window.addEventListener('keydown', resume, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', resume)
+      window.removeEventListener('keydown', resume)
+    }
+  }, [settings.musicEnabled, musicPlaying, unlock, startMusic])
+
   const value = useMemo(() => ({
     ...settings,
     musicPlaying,
@@ -174,7 +200,8 @@ export function AudioProvider({ children }) {
     setSfxVolume: (sfxVolume) =>
       setSettings((current) => ({ ...current, sfxVolume: Number(sfxVolume) })),
     toggleMute: () => setSettings((current) => ({ ...current, muted: !current.muted })),
-  }), [settings, musicPlaying, unlock, startMusic, stopMusic, playSfx])
+    toggleMusic,
+  }), [settings, musicPlaying, unlock, startMusic, stopMusic, playSfx, toggleMusic])
 
   return (
     <AudioStateContext.Provider value={value}>

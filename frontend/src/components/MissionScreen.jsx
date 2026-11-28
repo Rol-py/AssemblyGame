@@ -12,7 +12,9 @@ import {
   Timer,
 } from 'lucide-react'
 import CodeEditor from './CodeEditor.jsx'
+import MusicToggle from './MusicToggle.jsx'
 import ResultPanel from './ResultPanel.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 import ReferenceSheet from './ReferenceSheet.jsx'
 import { assemble, evaluateSubmission } from '../engine/index.js'
 import { BOSS_BATTLES } from '../game/missions.js'
@@ -207,6 +209,8 @@ export default function MissionScreen({
         <button type="button" className="tool-button" onClick={onExit}>
           <LogOut size={15} /> EXIT
         </button>
+        <MusicToggle variant="tool" />
+        <ThemeToggle variant="tool" />
       </div>
 
       <CodeEditor

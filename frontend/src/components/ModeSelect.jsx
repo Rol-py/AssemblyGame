@@ -7,6 +7,8 @@ import {
   Terminal,
   Timer,
 } from 'lucide-react'
+import MusicToggle from './MusicToggle.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 import { MODES, totalCompletions } from '../game/progression.js'
 import { useAudio } from '../state/AudioContext.jsx'
 
@@ -37,7 +39,11 @@ export default function ModeSelect({ progress, onSelect, onBack }) {
           <p className="eyebrow">SELECT DEPLOYMENT</p>
           <h2>GAME MODES</h2>
         </div>
-        <span className="header-count">{cleared} CLEAR</span>
+        <div className="header-actions">
+          <MusicToggle />
+          <ThemeToggle />
+          <span className="header-count">{cleared} CLEAR</span>
+        </div>
       </header>
 
       <div className="mode-list">
