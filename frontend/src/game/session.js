@@ -8,6 +8,7 @@ import {
   getSurvivalMission,
   getBossStage,
 } from './missions.js'
+import { getImportedMissions } from './questionBank.js'
 
 const key = () => `run-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 
@@ -50,6 +51,12 @@ export function createSession(mode, progress) {
       stageIndex: 0,
     }
   }
+  if (mode === 'imported') {
+    const imported = getImportedMissions()
+    const mission = firstUnsolved(imported, progress)
+    if (!mission) return null
+    return { ...base, missionId: mission.id, code: mission.starter || '; Write your program below\n' }
+  }
   return null
 }
 
@@ -57,6 +64,9 @@ export function resolveMission(session) {
   if (!session) return null
   if (session.mode === 'survival') return getSurvivalMission(session.round || 1)
   if (session.mode === 'boss') return getBossStage(session.battleId, session.stageIndex || 0)
+  if (session.mode === 'imported') {
+    return getImportedMissions().find((item) => item.id === session.missionId) || null
+  }
   return getMission(session.missionId)
 }
 
@@ -107,6 +117,13 @@ export function nextSession(session, progress) {
     const current = RUSH_MISSIONS.findIndex((item) => item.id === session.missionId)
     const next = RUSH_MISSIONS[(current + 1) % RUSH_MISSIONS.length]
     return { ...session, missionId: next.id, code: next.starter, hintsUsed: 0, attempts: 0, timeLeft: null, key: key() }
+  }
+  if (session.mode === 'imported') {
+    const list = getImportedMissions()
+    const current = list.findIndex((item) => item.id === session.missionId)
+    const next = firstUnsolved(list.slice(current + 1), progress) || firstUnsolved(list, progress)
+    if (!next || next.id === session.missionId) return null
+    return { ...session, missionId: next.id, code: next.starter || '; Write your program below\n', hintsUsed: 0, attempts: 0, timeLeft: null, key: key() }
   }
   return null
 }

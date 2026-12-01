@@ -1,14 +1,16 @@
-import { ChevronRight, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import { ChevronRight, Library, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
 import MusicToggle from './MusicToggle.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import { getLevel, levelProgress, totalCompletions } from '../game/progression.js'
+import { getImportedMissions } from '../game/questionBank.js'
 import { useAudio } from '../state/AudioContext.jsx'
 
-export default function Lobby({ progress, onPlay, onContinue }) {
+export default function Lobby({ progress, onPlay, onContinue, onOpenBank }) {
   const audio = useAudio()
   const level = getLevel(progress.xp)
   const bar = levelProgress(progress.xp)
   const canContinue = Boolean(progress.lastSession)
+  const importedCount = getImportedMissions().length
 
   const soundToggle = () => {
     if (audio.muted) {
@@ -62,6 +64,9 @@ export default function Lobby({ progress, onPlay, onContinue }) {
             <RotateCcw size={18} /> CONTINUE
           </button>
         </div>
+        <button type="button" className="bank-entry-button" onClick={onOpenBank}>
+          <Library size={16} /> QUESTION BANK {importedCount > 0 ? <span>{importedCount} LIVE</span> : <span>IMPORT</span>}
+        </button>
         {!canContinue && <p className="lobby-hint">No active run. Press PLAY to deploy.</p>}
       </section>
 

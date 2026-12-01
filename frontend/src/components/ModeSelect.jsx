@@ -10,6 +10,7 @@ import {
 import MusicToggle from './MusicToggle.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import { MODES, totalCompletions } from '../game/progression.js'
+import { getImportedMissions } from '../game/questionBank.js'
 import { useAudio } from '../state/AudioContext.jsx'
 
 const ICONS = {
@@ -23,6 +24,7 @@ const ICONS = {
 export default function ModeSelect({ progress, onSelect, onBack }) {
   const audio = useAudio()
   const cleared = totalCompletions(progress)
+  const importedCount = getImportedMissions().length
 
   return (
     <main className="screen mode-screen">
@@ -49,7 +51,12 @@ export default function ModeSelect({ progress, onSelect, onBack }) {
       <div className="mode-list">
         {MODES.map((mode, index) => {
           const Icon = ICONS[mode.icon] || Terminal
-          const unlocked = cleared >= mode.unlockAt
+          const unlockedByProgress = cleared >= mode.unlockAt
+          const importedReady = mode.id !== 'imported' || importedCount > 0
+          const unlocked = unlockedByProgress && importedReady
+          const tagline = mode.id === 'imported'
+            ? (importedCount > 0 ? `${importedCount} imported mission${importedCount === 1 ? '' : 's'} ready` : 'Import questions from the lobby to play')
+            : (unlockedByProgress ? mode.tagline : `LOCKED · ${mode.unlockAt} MISSIONS TO UNLOCK`)
           return (
             <button
               type="button"
@@ -67,7 +74,7 @@ export default function ModeSelect({ progress, onSelect, onBack }) {
               <span className="mode-icon"><Icon size={22} strokeWidth={1.8} /></span>
               <span className="mode-copy">
                 <strong>{mode.name}</strong>
-                <small>{unlocked ? mode.tagline : `LOCKED · ${mode.unlockAt} MISSIONS TO UNLOCK`}</small>
+                <small>{tagline}</small>
               </span>
               {unlocked ? (
                 <span className="mode-chevron">›</span>

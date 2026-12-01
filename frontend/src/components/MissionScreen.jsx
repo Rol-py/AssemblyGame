@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   BookOpen,
@@ -7,11 +7,13 @@ import {
   Heart,
   Lightbulb,
   LogOut,
+  Play,
   RotateCcw,
   ShieldAlert,
   Timer,
 } from 'lucide-react'
-import CodeEditor from './CodeEditor.jsx'
+import Playground from './Playground.jsx'
+import InstructionKeyboard from './InstructionKeyboard.jsx'
 import MusicToggle from './MusicToggle.jsx'
 import ResultPanel from './ResultPanel.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
@@ -27,6 +29,7 @@ const MODE_LABELS = {
   rush: 'RUSH',
   survival: 'SURVIVAL',
   boss: 'BOSS',
+  imported: 'IMPORTED',
 }
 
 function formatTime(seconds) {
@@ -51,6 +54,7 @@ export default function MissionScreen({
   onEndSession,
 }) {
   const audio = useAudio()
+  const playgroundRef = useRef(null)
   const mission = useMemo(() => resolveMission(session), [session])
   const [code, setCode] = useState(session.code || mission.starter)
   const [result, setResult] = useState(null)
@@ -179,51 +183,68 @@ export default function MissionScreen({
         </div>
       </header>
 
-      <section className={`brief-panel ${showBrief ? '' : 'collapsed'}`}>
-        <button type="button" className="brief-toggle" onClick={() => setShowBrief((value) => !value)}>
-          <Flag size={15} /> MISSION BRIEF <ChevronDown size={15} className={showBrief ? 'rotated' : ''} />
-        </button>
-        {showBrief && (
-          <div className="brief-body">
-            <p>{mission.briefing}</p>
-            <p className="objective-line"><span>OBJECTIVE</span> {mission.objective}</p>
-            <div className="chip-row">
-              {resources.map(([key, value]) => (
-                <span className="data-chip" key={key}>
-                  {resourceLabel(key)} <b>{String(value).toUpperCase()}</b>
-                </span>
-              ))}
-              {restrictions.map((item) => <span className="rule-chip" key={item}>{item}</span>)}
+      <div className="mission-workspace">
+        <section className={`brief-panel ${showBrief ? '' : 'collapsed'}`}>
+          <button type="button" className="brief-toggle" onClick={() => setShowBrief((value) => !value)}>
+            <Flag size={15} /> MISSION BRIEF <ChevronDown size={15} className={showBrief ? 'rotated' : ''} />
+          </button>
+          {showBrief && (
+            <div className="brief-body">
+              <p>{mission.briefing}</p>
+              <p className="objective-line"><span>OBJECTIVE</span> {mission.objective}</p>
+              <div className="chip-row">
+                {resources.map(([key, value]) => (
+                  <span className="data-chip" key={key}>
+                    {resourceLabel(key)} <b>{String(value).toUpperCase()}</b>
+                  </span>
+                ))}
+                {restrictions.map((item) => <span className="rule-chip" key={item}>{item}</span>)}
+              </div>
             </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
 
-      <div className="mission-tools">
-        <button type="button" className="tool-button" onClick={() => setShowRefs(true)}>
-          <BookOpen size={15} /> REFS
-        </button>
-        <button type="button" className="tool-button" onClick={revealHint} disabled={hintsUsed >= (mission.hints || []).length}>
-          <Lightbulb size={15} /> HINT {mission.hints?.length ? `${hintsUsed}/${mission.hints.length}` : ''}
-        </button>
-        <button type="button" className="tool-button" onClick={onExit}>
-          <LogOut size={15} /> EXIT
-        </button>
-        <MusicToggle variant="tool" />
-        <ThemeToggle variant="tool" />
+        <div className="mission-tools">
+          <button type="button" className="tool-button" onClick={() => setShowRefs(true)}>
+            <BookOpen size={15} /> REFS
+          </button>
+          <button type="button" className="tool-button" onClick={revealHint} disabled={hintsUsed >= (mission.hints || []).length}>
+            <Lightbulb size={15} /> HINT {mission.hints?.length ? `${hintsUsed}/${mission.hints.length}` : ''}
+          </button>
+          <button type="button" className="tool-button" onClick={onExit}>
+            <LogOut size={15} /> EXIT
+          </button>
+          <MusicToggle variant="tool" />
+          <ThemeToggle variant="tool" />
+        </div>
+        <Playground
+          ref={playgroundRef}
+          value={code}
+          onChange={setCode}
+          instructionCount={instructionCount}
+          instructionLimit={mission.constraints?.instructionLimit}
+          disabled={finished}
+        />
+
+        <div className="playground-actions">
+          <button type="button" className="primary-button execute-button" onClick={execute} disabled={finished}>
+            <Play size={17} fill="currentColor" /> EXECUTE
+          </button>
+          <button type="button" className="ghost-button" onClick={reset} disabled={finished} aria-label="Reset program">
+            <RotateCcw size={17} /> RESET
+          </button>
+        </div>
+
+        <ResultPanel result={result} />
       </div>
 
-      <CodeEditor
-        value={code}
-        onChange={setCode}
-        onExecute={execute}
-        onReset={reset}
-        instructionCount={instructionCount}
-        instructionLimit={mission.constraints?.instructionLimit}
+      <InstructionKeyboard
         disabled={finished}
+        onInsert={(token) => playgroundRef.current?.insert(token)}
+        onBackspace={() => playgroundRef.current?.backspace()}
+        onEnter={() => playgroundRef.current?.enter()}
+        onSpace={() => playgroundRef.current?.space()}
       />
-
-      <ResultPanel result={result} />
 
       {showRefs && <ReferenceSheet onClose={() => setShowRefs(false)} />}
 

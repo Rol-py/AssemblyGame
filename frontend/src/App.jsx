@@ -3,6 +3,7 @@ import { AudioProvider, useAudio } from './state/AudioContext.jsx'
 import Lobby from './components/Lobby.jsx'
 import ModeSelect from './components/ModeSelect.jsx'
 import MissionScreen from './components/MissionScreen.jsx'
+import QuestionBankScreen from './components/QuestionBankScreen.jsx'
 import { createSession, nextSession, resolveMission } from './game/session.js'
 import {
   applyCompletion,
@@ -141,7 +142,7 @@ function Game() {
   return (
     <div className="game-root">
       {screen === 'lobby' && (
-        <Lobby progress={progress} onPlay={handlePlay} onContinue={handleContinue} />
+        <Lobby progress={progress} onPlay={handlePlay} onContinue={handleContinue} onOpenBank={() => { audio.playSfx('click'); setScreen('bank') }} />
       )}
       {screen === 'modes' && (
         <ModeSelect
@@ -162,6 +163,9 @@ function Game() {
           onExit={handleExit}
           onEndSession={handleEndSession}
         />
+      )}
+      {screen === 'bank' && (
+        <QuestionBankScreen onBack={() => { audio.playSfx('click'); setScreen('lobby') }} />
       )}
       <Toasts items={toasts} />
     </div>

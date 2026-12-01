@@ -42,6 +42,14 @@ export const MODES = [
     unlockAt: 8,
     accent: 'crimson',
   },
+  {
+    id: 'imported',
+    name: 'Question Bank',
+    tagline: 'Imported missions from your files',
+    icon: 'database',
+    unlockAt: 0,
+    accent: 'gold',
+  },
 ]
 
 export const ACHIEVEMENTS = [
