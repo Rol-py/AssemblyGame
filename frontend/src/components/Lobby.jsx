@@ -5,7 +5,7 @@ import { getLevel, levelProgress, totalCompletions } from '../game/progression.j
 import { getImportedMissions } from '../game/questionBank.js'
 import { useAudio } from '../state/AudioContext.jsx'
 
-export default function Lobby({ progress, onPlay, onContinue, onOpenBank }) {
+export default function Lobby({ progress, onPlay, onContinue, onOpenBank, onOpenSettings }) {
   const audio = useAudio()
   const level = getLevel(progress.xp)
   const bar = levelProgress(progress.xp)
@@ -33,7 +33,7 @@ export default function Lobby({ progress, onPlay, onContinue, onOpenBank }) {
         </div>
         <div className="lobby-controls">
           <MusicToggle />
-          <ThemeToggle />
+          <ThemeToggle onOpenSettings={onOpenSettings} />
           <button
             type="button"
             className="icon-button"

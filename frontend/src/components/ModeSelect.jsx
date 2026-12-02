@@ -21,7 +21,7 @@ const ICONS = {
   skull: Skull,
 }
 
-export default function ModeSelect({ progress, onSelect, onBack }) {
+export default function ModeSelect({ progress, onSelect, onBack, onOpenSettings }) {
   const audio = useAudio()
   const cleared = totalCompletions(progress)
   const importedCount = getImportedMissions().length
@@ -43,7 +43,7 @@ export default function ModeSelect({ progress, onSelect, onBack }) {
         </div>
         <div className="header-actions">
           <MusicToggle />
-          <ThemeToggle />
+          <ThemeToggle onOpenSettings={onOpenSettings} />
           <span className="header-count">{cleared} CLEAR</span>
         </div>
       </header>

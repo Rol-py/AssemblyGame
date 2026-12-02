@@ -52,6 +52,7 @@ export default function MissionScreen({
   onExit,
   onRetry,
   onEndSession,
+  onOpenSettings,
 }) {
   const audio = useAudio()
   const playgroundRef = useRef(null)
@@ -215,7 +216,7 @@ export default function MissionScreen({
             <LogOut size={15} /> EXIT
           </button>
           <MusicToggle variant="tool" />
-          <ThemeToggle variant="tool" />
+          <ThemeToggle variant="tool" onOpenSettings={onOpenSettings} />
         </div>
         <Playground
           ref={playgroundRef}
@@ -240,7 +241,7 @@ export default function MissionScreen({
 
       <InstructionKeyboard
         disabled={finished}
-        onInsert={(token) => playgroundRef.current?.insert(token)}
+        onInsert={(token, meta) => playgroundRef.current?.insert(token, meta)}
         onBackspace={() => playgroundRef.current?.backspace()}
         onEnter={() => playgroundRef.current?.enter()}
         onSpace={() => playgroundRef.current?.space()}

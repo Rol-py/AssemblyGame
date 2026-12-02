@@ -4,6 +4,7 @@ import Lobby from './components/Lobby.jsx'
 import ModeSelect from './components/ModeSelect.jsx'
 import MissionScreen from './components/MissionScreen.jsx'
 import QuestionBankScreen from './components/QuestionBankScreen.jsx'
+import SettingsModal from './components/SettingsModal.jsx'
 import { createSession, nextSession, resolveMission } from './game/session.js'
 import {
   applyCompletion,
@@ -34,6 +35,7 @@ function Game() {
   const [screen, setScreen] = useState('lobby')
   const [session, setSession] = useState(null)
   const [toasts, setToasts] = useState([])
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const completedRef = useRef(false)
 
   useEffect(() => {
@@ -142,13 +144,14 @@ function Game() {
   return (
     <div className="game-root">
       {screen === 'lobby' && (
-        <Lobby progress={progress} onPlay={handlePlay} onContinue={handleContinue} onOpenBank={() => { audio.playSfx('click'); setScreen('bank') }} />
+        <Lobby progress={progress} onPlay={handlePlay} onContinue={handleContinue} onOpenBank={() => { audio.playSfx('click'); setScreen('bank') }} onOpenSettings={() => setSettingsOpen(true)} />
       )}
       {screen === 'modes' && (
         <ModeSelect
           progress={progress}
           onSelect={handleSelectMode}
           onBack={() => { audio.playSfx('click'); setScreen('lobby') }}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
       )}
       {screen === 'mission' && session && resolveMission(session) && (
@@ -162,11 +165,13 @@ function Game() {
           onRetry={handleRetry}
           onExit={handleExit}
           onEndSession={handleEndSession}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
       )}
       {screen === 'bank' && (
         <QuestionBankScreen onBack={() => { audio.playSfx('click'); setScreen('lobby') }} />
       )}
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <Toasts items={toasts} />
     </div>
   )

@@ -1,31 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Delete } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Delete, CornerDownLeft } from 'lucide-react'
 
 const CATEGORIES = [
   {
     id: 'mnemonics',
     label: 'MNEMONICS',
     groups: [
-      {
-        label: 'DATA',
-        items: ['MOV', 'MVI', 'LXI', 'LDA', 'STA', 'LDAX', 'STAX', 'XCHG'],
-      },
-      {
-        label: 'ARITHMETIC',
-        items: ['ADD', 'ADC', 'ADI', 'SUB', 'SBB', 'INR', 'DCR', 'INX', 'DCX', 'DAD'],
-      },
-      {
-        label: 'LOGIC',
-        items: ['ANA', 'ANI', 'ORA', 'ORI', 'XRA', 'XRI', 'CMP', 'CPI'],
-      },
-      {
-        label: 'BRANCH',
-        items: ['JMP', 'JZ', 'JNZ', 'JC', 'JNC', 'JP', 'JM', 'CALL', 'RET'],
-      },
-      {
-        label: 'CONTROL',
-        items: ['NOP', 'HLT', 'EI', 'DI', 'SIM', 'RIM'],
-      },
+      { label: 'DATA', items: ['MOV', 'MVI', 'LXI', 'LDA', 'STA', 'LDAX', 'STAX', 'XCHG'] },
+      { label: 'ARITH', items: ['ADD', 'ADC', 'ADI', 'SUB', 'SBB', 'INR', 'DCR', 'INX', 'DCX', 'DAD'] },
+      { label: 'LOGIC', items: ['ANA', 'ANI', 'ORA', 'ORI', 'XRA', 'XRI', 'CMP', 'CPI'] },
+      { label: 'BRANCH', items: ['JMP', 'JZ', 'JNZ', 'JC', 'JNC', 'JP', 'JM', 'CALL', 'RET'] },
+      { label: 'CTRL', items: ['NOP', 'HLT', 'EI', 'DI', 'SIM', 'RIM'] },
     ],
   },
   {
@@ -39,35 +24,24 @@ const CATEGORIES = [
     id: 'pairs',
     label: 'PAIRS',
     groups: [
-      { label: 'REGISTER PAIRS', items: ['B', 'D', 'H', 'SP', 'PSW'] },
-      { label: 'PAIR NAMES', items: ['BC', 'DE', 'HL'] },
+      { label: 'PAIRS', items: ['B', 'D', 'H', 'SP', 'PSW', 'BC', 'DE', 'HL'] },
     ],
   },
   {
     id: 'operands',
     label: 'OPERANDS',
     groups: [
-      { label: '8-BIT HEX', items: ['00H', '01H', '05H', '0AH', '0FH', '10H', '1FH', '7FH', '80H', 'A5H', 'FFH'] },
-      { label: '16-BIT HEX', items: ['0000H', '0100H', '1234H', '2000H', '2050H', '2500H', '3FFFH', 'FFFFH'] },
+      { label: '8-BIT', items: ['00H', '01H', '05H', '0AH', '0FH', '1FH', '7FH', '80H', 'A5H', 'FFH'] },
+      { label: '16-BIT', items: ['0000H', '0100H', '1234H', '2000H', '2050H', '2500H', '3FFFH', 'FFFFH'] },
     ],
-    hasHexInput: true,
   },
   {
-    id: 'memory',
-    label: 'MEMORY',
+    id: 'values',
+    label: 'VALUES',
     groups: [
-      { label: 'ADDRESSES', items: ['2000H', '2050H', '2100H', '2500H', '3000H', '3FFFH'] },
-      { label: 'INDIRECT', items: ['M', 'BC', 'DE', 'HL'] },
-    ],
-    hasHexInput: true,
-    hexLabel: 'ADDR',
-  },
-  {
-    id: 'symbols',
-    label: 'SYMBOLS',
-    groups: [
+      { label: 'DIGITS', items: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] },
+      { label: 'HEX', items: ['A', 'B', 'C', 'D', 'E', 'F', 'H'] },
       { label: 'SYNTAX', items: [',', ':', '(', ')', '+', '-'] },
-      { label: 'DIRECTIVES', items: ['ORG', 'DB', 'DS', 'EQU', 'END'] },
     ],
   },
 ]
@@ -84,17 +58,11 @@ export default function InstructionKeyboard({
 }) {
   const [categoryIndex, setCategoryIndex] = useState(0)
   const [expanded, setExpanded] = useState(false)
-  const [hexValue, setHexValue] = useState('')
-  const [hexMode, setHexMode] = useState('8')
   const touchRef = useRef(null)
   const wheelLockRef = useRef(0)
   const bodyRef = useRef(null)
 
   const category = CATEGORIES[categoryIndex]
-
-  useEffect(() => {
-    setHexValue('')
-  }, [categoryIndex])
 
   const goCategory = useCallback((direction) => {
     setCategoryIndex((current) => {
@@ -104,31 +72,15 @@ export default function InstructionKeyboard({
     })
   }, [])
 
-  const handleInsert = useCallback((value) => {
+  const handleInsert = useCallback((value, kind) => {
     if (disabled) return
-    onInsert(value)
+    onInsert(value, kind ? { kind } : undefined)
   }, [disabled, onInsert])
-
-  const handleHexSubmit = useCallback((event) => {
-    event.preventDefault()
-    if (disabled) return
-    const raw = hexValue.trim().replace(/[^0-9a-fA-F]/g, '').toUpperCase()
-    if (!raw) return
-    const width = hexMode === '16' ? 4 : 2
-    const normalized = raw.slice(-width).padStart(width, '0')
-    handleInsert(`${normalized}H`)
-    setHexValue('')
-  }, [disabled, handleInsert, hexMode, hexValue])
 
   const onTouchStart = useCallback((event) => {
     if (event.touches.length !== 1) return
     const touch = event.touches[0]
-    touchRef.current = {
-      x: touch.clientX,
-      y: touch.clientY,
-      time: Date.now(),
-      target: event.target,
-    }
+    touchRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now(), target: event.target }
   }, [])
 
   const onTouchEnd = useCallback((event) => {
@@ -142,11 +94,8 @@ export default function InstructionKeyboard({
     const ady = Math.abs(dy)
     const elapsed = Date.now() - start.time
     if (elapsed > 700) return
-
-    // Ignore mostly-vertical scroll gestures inside the expanded body.
     const inScrollable = bodyRef.current?.contains(start.target)
     if (inScrollable && expanded && ady > adx) return
-
     if (adx > ady && adx > SWIPE_X_THRESHOLD) {
       goCategory(dx < 0 ? 1 : -1)
       return
@@ -165,20 +114,20 @@ export default function InstructionKeyboard({
     if (adx > ady && adx > 30) {
       wheelLockRef.current = now
       goCategory(event.deltaX > 0 ? 1 : -1)
-    } else if (ady > adx && ady > 40 && !expanded) {
-      if (event.deltaY < 0) {
-        wheelLockRef.current = now
-        setExpanded(true)
-      }
+    } else if (ady > adx && ady > 40 && !expanded && event.deltaY < 0) {
+      wheelLockRef.current = now
+      setExpanded(true)
     }
   }, [expanded, goCategory])
 
   const visibleGroups = useMemo(() => {
     if (expanded) return category.groups
-    return category.groups.slice(0, 1).map((group) => ({
-      ...group,
-      items: group.items.slice(0, 12),
-    }))
+    if (category.id === 'mnemonics') {
+      const first = category.groups[0]
+      return first ? [{ ...first, items: first.items.slice(0, 10) }] : []
+    }
+    // Compact: show all groups for small categories, but keep height limited by CSS
+    return category.groups.map((g) => ({ ...g, items: g.items.slice(0, 12) }))
   }, [category, expanded])
 
   return (
@@ -202,14 +151,8 @@ export default function InstructionKeyboard({
       </div>
 
       <div className="keyboard-category-bar">
-        <button
-          type="button"
-          className="keyboard-nav"
-          onClick={() => goCategory(-1)}
-          disabled={categoryIndex === 0}
-          aria-label="Previous category"
-        >
-          <ChevronLeft size={16} />
+        <button type="button" className="keyboard-nav" onClick={() => goCategory(-1)} disabled={categoryIndex === 0} aria-label="Previous category">
+          <ChevronLeft size={15} />
         </button>
         <div className="keyboard-tabs" role="tablist" aria-label="Instruction categories">
           {CATEGORIES.map((item, index) => (
@@ -225,14 +168,8 @@ export default function InstructionKeyboard({
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="keyboard-nav"
-          onClick={() => goCategory(1)}
-          disabled={categoryIndex === CATEGORIES.length - 1}
-          aria-label="Next category"
-        >
-          <ChevronRight size={16} />
+        <button type="button" className="keyboard-nav" onClick={() => goCategory(1)} disabled={categoryIndex === CATEGORIES.length - 1} aria-label="Next category">
+          <ChevronRight size={15} />
         </button>
       </div>
 
@@ -245,8 +182,8 @@ export default function InstructionKeyboard({
                 <button
                   key={`${category.id}-${group.label}-${item}`}
                   type="button"
-                  className={`key-block ${/^[A-Z]{2,5}$/.test(item) ? 'key-op' : ''} ${/^[A-LM]$|^SP$|^PSW$|^BC$|^DE$|^HL$/.test(item) ? 'key-reg' : ''} ${/H$/.test(item) && /[0-9A-F]/.test(item) ? 'key-num' : ''}`}
-                  onClick={() => handleInsert(item)}
+                  className={`key-block ${/^[A-Z]{2,5}$/.test(item) ? 'key-op' : ''} ${/^[A-LM]$|^SP$|^PSW$|^BC$|^DE$|^HL$/.test(item) && category.id !== 'values' ? 'key-reg' : ''} ${(/H$/.test(item) && /[0-9A-F]/.test(item)) || (category.id === 'values' && /^[0-9A-FH]$/.test(item)) ? 'key-num' : ''} ${/^[(),:+-]$/.test(item) ? 'key-sym' : ''}`}
+                  onClick={() => handleInsert(item, category.id === 'values' ? (/^[0-9A-FH]$/.test(item) ? 'num' : ( /^[(),:+-]$/.test(item) ? 'sym' : undefined)) : undefined)}
                   disabled={disabled}
                 >
                   {item}
@@ -255,36 +192,11 @@ export default function InstructionKeyboard({
             </div>
           </div>
         ))}
-
-        {category.hasHexInput && (
-          <form className="hex-entry" onSubmit={handleHexSubmit}>
-            <div className="keyboard-group-label">{category.hexLabel || 'HEX VALUE'}</div>
-            <div className="hex-entry-row">
-              <div className="hex-mode-toggle" role="radiogroup" aria-label="Hex width">
-                <button type="button" className={hexMode === '8' ? 'active' : ''} onClick={() => setHexMode('8')}>8-BIT</button>
-                <button type="button" className={hexMode === '16' ? 'active' : ''} onClick={() => setHexMode('16')}>16-BIT</button>
-              </div>
-              <input
-                className="hex-input"
-                value={hexValue}
-                onChange={(event) => setHexValue(event.target.value.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, hexMode === '16' ? 4 : 2))}
-                placeholder={hexMode === '16' ? '1234' : 'A5'}
-                inputMode="text"
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck="false"
-                aria-label="Custom hexadecimal value"
-                disabled={disabled}
-              />
-              <button type="submit" className="hex-insert" disabled={disabled || !hexValue.trim()}>INSERT</button>
-            </div>
-          </form>
-        )}
       </div>
 
       <div className="keyboard-actions">
         <button type="button" className="key-action" onClick={onSpace} disabled={disabled}>SPACE</button>
-        <button type="button" className="key-action" onClick={onEnter} disabled={disabled}>NEW LINE</button>
+        <button type="button" className="key-action" onClick={onEnter} disabled={disabled}><CornerDownLeft size={14} /> LINE</button>
         <button type="button" className="key-action danger" onClick={onBackspace} disabled={disabled} aria-label="Backspace">
           <Delete size={16} />
         </button>
